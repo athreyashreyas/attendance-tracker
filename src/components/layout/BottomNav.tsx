@@ -1,5 +1,6 @@
 import { NavLink, useLocation } from 'react-router-dom';
 import { NAV_ITEMS } from './navItems';
+import { softTick, TapTick } from './TapTick';
 
 /**
  * Bottom bar for phone portrait only (hidden at md+, where the rail takes over).
@@ -24,12 +25,12 @@ export function BottomNav() {
       aria-label="Primary"
       className="floating-nav pointer-events-none absolute inset-x-0 bottom-0 z-20 px-5 md:hidden"
     >
-      <div className="pointer-events-auto mx-auto h-[var(--nav-h)] max-w-sm rounded-full border border-parchment-300/80 bg-parchment-50/90 p-1 shadow-[0_12px_32px_-8px_rgba(35,25,15,0.30),0_2px_8px_rgba(35,25,15,0.08)] backdrop-blur-xl">
+      <div className="pointer-events-auto mx-auto h-[var(--nav-h)] max-w-sm rounded-full border border-parchment-300/80 bg-parchment-50/90 p-1 shadow-[0_12px_32px_-8px_rgba(35,25,15,0.30),0_2px_8px_rgba(35,25,15,0.08)] backdrop-blur-xl" onClick={softTick}>
         <div className="relative flex h-full">
           {activeIndex >= 0 && (
             <span
               aria-hidden
-              className={`absolute inset-y-0 left-0 rounded-full transition duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+              className={`absolute inset-y-0 left-0 rounded-full transition duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none ${
                 accentActive
                   ? 'bg-sage-500 shadow-sm'
                   : 'bg-sage-100 shadow-[inset_0_1px_3px_rgba(45,74,46,0.18)]'
@@ -45,17 +46,18 @@ export function BottomNav() {
               key={to}
               to={to}
               className={({ isActive }) =>
-                `relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full transition duration-200 active:scale-95 ${
+                `relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full tab-soft transition-colors duration-300 ${
                   isActive
                     ? accent
                       ? 'text-white'
                       : 'text-sage-600'
-                    : 'text-ink-500 active:bg-parchment-200'
+                    : 'text-ink-500 active:bg-parchment-200/60'
                 }`
               }
             >
               <Icon size={21} strokeWidth={2} />
               <span className="text-[10px] font-medium">{label}</span>
+              <TapTick />
             </NavLink>
           ))}
         </div>
