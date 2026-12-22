@@ -12,6 +12,11 @@
     --safe-right: env(safe-area-inset-right);
     --keyboard-height: 0px;
     --glass-top: 0px;
+    /* The floating bottom bar: how tall it is, and how far off the bottom edge
+       it hangs. The gap tucks a little into the home-indicator inset so it
+       matches the gap at the sides, and never drops below 12px without one. */
+    --nav-h: 3.75rem;
+    --nav-gap: max(0.75rem, calc(var(--safe-bottom) - 0.8rem));
   }
 
   /* iOS 26 paints a Liquid Glass scroll edge effect across the top of an
@@ -126,9 +131,13 @@
     padding-right: var(--safe-right);
   }
 
-  /* Respect the notch / Dynamic Island */
-  .bottom-nav {
-    padding-bottom: var(--safe-bottom);
+  /* The floating bottom bar's distance from the screen edge, and the room a
+     page leaves at its end so its last line can scroll clear of the bar. */
+  .floating-nav {
+    padding-bottom: var(--nav-gap);
+  }
+  .pb-nav {
+    padding-bottom: calc(var(--nav-gap) + var(--nav-h) + 1.5rem);
   }
 
   .no-scrollbar::-webkit-scrollbar {

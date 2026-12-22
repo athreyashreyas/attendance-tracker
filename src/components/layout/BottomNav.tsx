@@ -1,59 +1,64 @@
-import { NavLink } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { NavLink, useLocation } from 'react-router-dom';
 import { NAV_ITEMS } from './navItems';
 
-/** Bottom tab bar for phone portrait only (hidden at md+, where the rail takes over). */
+/**
+ * Bottom bar for phone portrait only (hidden at md+, where the rail takes over).
+ *
+ * It floats: a rounded capsule clear of every screen edge, with the page
+ * scrolling on underneath. Positioned absolutely inside the app shell rather
+ * than position:fixed, so it still can't drift during iOS momentum scrolling.
+ *
+ * One highlight slides between the tabs. All tabs are the same width, so it is
+ * one tab wide and moves in whole multiples of itself, with nothing to measure.
+ */
 export function BottomNav() {
+  const { pathname } = useLocation();
+  const activeIndex = NAV_ITEMS.findIndex(
+    ({ to }) => pathname === to || pathname.startsWith(`${to}/`)
+  );
+  // Quick Mark is the one action in the bar, so its highlight is solid sage.
+  const accentActive = Boolean(NAV_ITEMS[activeIndex]?.accent);
+
   return (
-    <nav className="bottom-nav shrink-0 border-t border-parchment-200 bg-parchment-50 shadow-[0_-2px_10px_rgba(26,26,24,0.06)] md:hidden">
-      <div className="mx-auto flex max-w-md items-stretch justify-around px-2 pt-1.5">
-        {NAV_ITEMS.map(({ to, label, icon: Icon, accent }) => (
-          <NavLink
-            key={to}
-            to={to}
-            className="flex flex-1 flex-col items-center gap-0.5 py-1"
-          >
-            {({ isActive }) => (
-              <>
-                <motion.span
-                  whileTap={{ scale: 0.9 }}
-                  className="relative flex h-8 w-8 items-center justify-center"
-                >
-                  {accent && (
-                    <motion.span
-                      aria-hidden
-                      className="absolute inset-0 rounded-full bg-sage-500 shadow-sm"
-                      initial={false}
-                      animate={{
-                        scale: isActive ? 1 : 0.6,
-                        opacity: isActive ? 1 : 0,
-                      }}
-                      transition={{ type: 'spring', stiffness: 500, damping: 32 }}
-                    />
-                  )}
-                  <Icon
-                    size={22}
-                    strokeWidth={2}
-                    className={`relative transition-colors ${
-                      accent && isActive
-                        ? 'text-white'
-                        : isActive
-                          ? 'text-sage-600'
-                          : 'text-ink-300'
-                    }`}
-                  />
-                </motion.span>
-                <span
-                  className={`text-[10px] font-medium transition-colors ${
-                    isActive ? 'text-sage-600' : 'text-ink-300'
-                  }`}
-                >
-                  {label}
-                </span>
-              </>
-            )}
-          </NavLink>
-        ))}
+    <nav
+      aria-label="Primary"
+      className="floating-nav pointer-events-none absolute inset-x-0 bottom-0 z-20 px-5 md:hidden"
+    >
+      <div className="pointer-events-auto mx-auto h-[var(--nav-h)] max-w-sm rounded-full border border-parchment-300/80 bg-parchment-50/90 p-1 shadow-[0_12px_32px_-8px_rgba(35,25,15,0.30),0_2px_8px_rgba(35,25,15,0.08)] backdrop-blur-xl">
+        <div className="relative flex h-full">
+          {activeIndex >= 0 && (
+            <span
+              aria-hidden
+              className={`absolute inset-y-0 left-0 rounded-full transition duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                accentActive
+                  ? 'bg-sage-500 shadow-sm'
+                  : 'bg-sage-100 shadow-[inset_0_1px_3px_rgba(45,74,46,0.18)]'
+              }`}
+              style={{
+                width: `${100 / NAV_ITEMS.length}%`,
+                transform: `translateX(${activeIndex * 100}%)`,
+              }}
+            />
+          )}
+          {NAV_ITEMS.map(({ to, label, icon: Icon, accent }) => (
+            <NavLink
+              key={to}
+              to={to}
+              className={({ isActive }) =>
+                `relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full transition duration-200 active:scale-95 ${
+                  isActive
+                    ? accent
+                      ? 'text-white'
+                      : 'text-sage-600'
+                    : 'text-ink-500 active:bg-parchment-200'
+                }`
+              }
+            >
+              <Icon size={21} strokeWidth={2} />
+              <span className="text-[10px] font-medium">{label}</span>
+            </NavLink>
+          ))}
+        </div>
       </div>
     </nav>
   );
