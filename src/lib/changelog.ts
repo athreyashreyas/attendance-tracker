@@ -31,6 +31,15 @@ export interface Release {
  */
 export const CHANGELOG: Release[] = [
   {
+    version: '0.11.3',
+    date: '2026-12-25',
+    title: 'A wider, quieter bar',
+    notes: [
+      'The highlight on the bottom bar is wider, so the tab you are on is easier to see.',
+      'No more tap on an iPhone when you change tabs. The highlight just glides across.',
+    ],
+  },
+  {
     version: '0.11.2',
     date: '2026-12-23',
     title: 'A softer bar',

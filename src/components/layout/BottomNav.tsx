@@ -1,6 +1,6 @@
 import { NavLink, useLocation } from 'react-router-dom';
 import { NAV_ITEMS } from './navItems';
-import { softTick, TapTick } from './TapTick';
+import { softTick } from './softTick';
 
 /**
  * Bottom bar for phone portrait only (hidden at md+, where the rail takes over).
@@ -10,7 +10,8 @@ import { softTick, TapTick } from './TapTick';
  * than position:fixed, so it still can't drift during iOS momentum scrolling.
  *
  * One highlight slides between the tabs. All tabs are the same width, so it is
- * one tab wide and moves in whole multiples of itself, with nothing to measure.
+ * one tab wide plus 4px either side, the proportions Audible uses, and moves a
+ * tab at a time with nothing to measure.
  */
 export function BottomNav() {
   const { pathname } = useLocation();
@@ -25,19 +26,19 @@ export function BottomNav() {
       aria-label="Primary"
       className="floating-nav pointer-events-none absolute inset-x-0 bottom-0 z-20 px-5 md:hidden"
     >
-      <div className="pointer-events-auto mx-auto h-[var(--nav-h)] max-w-sm rounded-full border border-parchment-300/80 bg-parchment-50/90 p-1 shadow-[0_12px_32px_-8px_rgba(35,25,15,0.30),0_2px_8px_rgba(35,25,15,0.08)] backdrop-blur-xl" onClick={softTick}>
+      <div className="pointer-events-auto mx-auto h-[var(--nav-h)] max-w-md rounded-full border border-parchment-300/80 bg-parchment-50/90 px-2 py-1 shadow-[0_12px_32px_-8px_rgba(35,25,15,0.30),0_2px_8px_rgba(35,25,15,0.08)] backdrop-blur-xl" onClick={softTick}>
         <div className="relative flex h-full">
           {activeIndex >= 0 && (
             <span
               aria-hidden
-              className={`absolute inset-y-0 left-0 rounded-full transition duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none ${
+              className={`absolute inset-y-0 -left-1 rounded-full transition duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none ${
                 accentActive
                   ? 'bg-sage-500 shadow-sm'
                   : 'bg-sage-100 shadow-[inset_0_1px_3px_rgba(45,74,46,0.18)]'
               }`}
               style={{
-                width: `${100 / NAV_ITEMS.length}%`,
-                transform: `translateX(${activeIndex * 100}%)`,
+                width: `calc(${100 / NAV_ITEMS.length}% + 8px)`,
+                transform: `translateX(calc(${activeIndex} * (100% - 8px)))`,
               }}
             />
           )}
@@ -46,7 +47,7 @@ export function BottomNav() {
               key={to}
               to={to}
               className={({ isActive }) =>
-                `relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full tab-soft transition-colors duration-300 ${
+                `relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full tab-soft ${
                   isActive
                     ? accent
                       ? 'text-white'
@@ -57,7 +58,6 @@ export function BottomNav() {
             >
               <Icon size={21} strokeWidth={2} />
               <span className="text-[10px] font-medium">{label}</span>
-              <TapTick />
             </NavLink>
           ))}
         </div>
